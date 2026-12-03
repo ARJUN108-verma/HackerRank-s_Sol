@@ -1,0 +1,16 @@
+SELECT
+    s.Start_Date,
+    MIN(e.End_Date) AS End_Date
+FROM Projects s
+JOIN Projects e
+    ON e.End_Date > s.Start_Date
+WHERE s.Start_Date NOT IN (
+    SELECT End_Date FROM Projects
+)
+AND e.End_Date NOT IN (
+    SELECT Start_Date FROM Projects
+)
+GROUP BY s.Start_Date
+ORDER BY
+    DAYS(MIN(e.End_Date)) - DAYS(s.Start_Date),
+    s.Start_Date;
