@@ -1,0 +1,29 @@
+
+SELECT
+    H.hacker_id,
+    H.name,
+    COUNT(C.challenge_id) AS total
+FROM Hackers H
+JOIN Challenges C
+    ON H.hacker_id = C.hacker_id
+GROUP BY H.hacker_id, H.name
+HAVING
+    COUNT(C.challenge_id) = (
+        SELECT MAX(cnt)
+        FROM (
+            SELECT COUNT(*) AS cnt
+            FROM Challenges
+            GROUP BY hacker_id
+        ) AS T
+    )
+    OR COUNT(C.challenge_id) IN (
+        SELECT cnt
+        FROM (
+            SELECT COUNT(*) AS cnt
+            FROM Challenges
+            GROUP BY hacker_id
+        ) AS X
+        GROUP BY cnt
+        HAVING COUNT(*) = 1
+    )
+ORDER BY total DESC, H.hacker_id ASC;
